@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Doubt Solver</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            padding: 40px 20px;
+        }
+
+        /* QUESTION (CENTERED) */
+        .question-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #203a43;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 15px;
+            font-size: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            resize: none;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #2c5364;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #203a43;
+        }
+
+        /* LOADER */
+        #loader {
+            display: none;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+            color: #2c5364;
+        }
+
+        /* ANSWER (FULL WIDTH) */
+        .answer-container {
+            margin-top: 40px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .answer-container h3 {
+            margin-bottom: 15px;
+            color: #203a43;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons button {
+            width: auto;
+            padding: 8px 14px;
+            font-size: 14px;
+            border-radius: 8px;
+            background: #203a43;
+        }
+
+        .action-buttons button:hover {
+            background: #2c5364;
+        }
+
+        .answer-container p {
+            line-height: 1.9;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- QUESTION SECTION -->
+    <div class="question-container">
+        <h2>🤖 AI Doubt Solver</h2>
+
+        <form method="post" id="askForm">
+            <textarea name="question" placeholder="Type your question here..." required></textarea>
+            <button type="submit">Ask AI</button>
+            <div id="loader">🤖 AI is thinking...</div>
+        </form>
+    </div>
+
+    <!-- ANSWER SECTION -->
+    {% if answer %}
+    <div class="answer-container">
+        <h3>AI Answer</h3>
+
+        <div class="action-buttons">
+            <button type="button" onclick="copyAnswer()">📤 Copy</button>
+            <button type="button" onclick="downloadPDF()">📄 Download PDF</button>
+        </div>
+
+        <p id="answerText">{{ answer }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // Loader
+        const form = document.getElementById("askForm");
+        const loader = document.getElementById("loader");
+
+        form.addEventListener("submit", () => {
+            loader.style.display = "block";
+        });
+
+        // Markdown render
+        const answer = document.getElementById("answerText");
+        if (answer) {
+            answer.innerHTML = marked.parse(answer.textContent);
+        }
+
+        // Copy
+        function copyAnswer() {
+            const text = document.getElementById("answerText").innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Answer copied!");
+            });
+        }
+
+        // PDF
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const text = document.getElementById("answerText").innerText;
+            const lines = doc.splitTextToSize(text, 180);
+
+            doc.text(lines, 10, 15);
+            doc.save("AI_Answer.pdf");
+        }
+    </script>
+
+</body>
+</html>
